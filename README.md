@@ -3,10 +3,6 @@
 </p>
 
 <p align="center">
-  <strong>English</strong>
-</p>
-
-<p align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=7C3AED&center=true&vCenter=true&width=600&lines=Run+one+query.+Race+six+engines.;EXPLAIN+plans+parsed+automatically.;Index+recommendations+in+real+time.;Dark+%2F+Light+themes+built+in." alt="Typing SVG" />
 </p>
 
