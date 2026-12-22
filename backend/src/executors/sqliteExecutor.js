@@ -1,5 +1,6 @@
 const sqlite3 = require('sqlite3').verbose();
 const { promisify } = require('util');
+const { blockUnsafeQueries } = require('../utils/sqlGuard');
 
 class SQLiteExecutor {
     constructor(dbPath = ':memory:') {
@@ -8,22 +9,22 @@ class SQLiteExecutor {
     }
 
     async executeQuery(query) {
-        if (!query.toLowerCase().trim().startsWith('select')) {
-            return { error: 'Only SELECT queries are allowed.' };
+        try {
+            blockUnsafeQueries(query);
+        } catch (err) {
+            return { database: 'sqlite', error: err.message };
         }
 
-        const start = process.hrtime.bigint();
         try {
-            // Run EXPLAIN QUERY PLAN
             const explainResult = await this.allAsync(`EXPLAIN QUERY PLAN ${query}`);
-            
-            // Run actual query
+
+            const start = process.hrtime.bigint();
             const actualResult = await this.allAsync(query);
-            
             const end = process.hrtime.bigint();
             const executionTimeMs = Number(end - start) / 1000000.0;
 
             return {
+                database: 'sqlite',
                 execution_time_ms: executionTimeMs,
                 rows_returned: actualResult.length,
                 explain_plan: explainResult,
@@ -31,6 +32,7 @@ class SQLiteExecutor {
             };
         } catch (err) {
             return {
+                database: 'sqlite',
                 error: err.message
             };
         }
