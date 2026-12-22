@@ -1,31 +1,49 @@
 class SQLiteAnalyzer {
     static analyze(explainResult) {
-        let scan_type = 'Unknown';
-        let rows_scanned = 0;
-        let index_used = null;
+        if (!Array.isArray(explainResult) || explainResult.length === 0) {
+            return { scan_type: 'Unknown', rows_scanned: 0, index_used: null };
+        }
 
-        // SQLite EXPLAIN QUERY PLAN returns an array of objects like: { id, parent, selectid, detail }
-        // Detail contains text like "SCAN TABLE products", "SEARCH TABLE products USING INDEX ..."
-        
-        if (Array.isArray(explainResult)) {
-            for (const step of explainResult) {
-                const detail = step.detail ? step.detail.toUpperCase() : '';
-                if (detail.includes('SCAN TABLE')) {
-                    scan_type = 'Full Table Scan';
-                } else if (detail.includes('SEARCH TABLE') && detail.includes('USING INDEX')) {
-                    scan_type = 'Index Lookup';
-                    const match = step.detail.match(/USING INDEX (.*?)\s/);
-                    if (match) index_used = match[1];
-                } else if (detail.includes('SEARCH TABLE') && detail.includes('USING INTEGER PRIMARY KEY')) {
-                    scan_type = 'Primary Key Lookup';
-                    index_used = 'PRIMARY';
+        let hasFullScan = false;
+        let scan_type = 'Unknown';
+        let index_used = null;
+        const indexes = [];
+
+        for (const step of explainResult) {
+            const rawDetail = typeof step?.detail === 'string' ? step.detail.trim() : '';
+            if (!rawDetail) continue;
+            const upper = rawDetail.toUpperCase();
+
+            const pkMatch = upper.includes('USING INTEGER PRIMARY KEY');
+            const idxMatch = rawDetail.match(/\bUSING\s+(COVERING\s+)?INDEX\s+([^\s(]+)/i);
+            const isSearch = /^SEARCH\b/i.test(rawDetail);
+            const isScan = /^SCAN\b/i.test(rawDetail) && !/^SCAN\s+SUBQUERY\b/i.test(rawDetail);
+
+            if (pkMatch) {
+                if (!hasFullScan) scan_type = 'Primary Key Lookup';
+                indexes.push('PRIMARY');
+            } else if (idxMatch) {
+                const isCovering = Boolean(idxMatch[1]);
+                const idxName = idxMatch[2];
+                indexes.push(idxName);
+                if (!hasFullScan) {
+                    scan_type = isCovering ? 'Covering Index Lookup' : (isScan ? 'Full Index Scan' : 'Index Lookup');
                 }
+            } else if (isScan) {
+                hasFullScan = true;
+                scan_type = 'Full Table Scan';
+            } else if (isSearch && !hasFullScan && scan_type === 'Unknown') {
+                scan_type = 'Index Lookup';
             }
+        }
+
+        if (indexes.length > 0) {
+            index_used = indexes[0];
         }
 
         return {
             scan_type,
-            rows_scanned, // SQLite EXPLAIN doesn't give row estimates easily
+            rows_scanned: 0,
             index_used
         };
     }
