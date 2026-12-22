@@ -11,6 +11,7 @@
     "dbs:seed": "cd seeder && node seed.js",
     "dev:backend": "cd backend && npm start",
     "dev:frontend": "cd frontend && npm run dev -- --host",
+    "test": "node -e \"if (!require('fs').existsSync('backend/node_modules/express')) require('child_process').execSync('npm --prefix backend ci --ignore-scripts', { stdio: 'inherit' });\" && npm --prefix backend test",
     "start": "npm run dbs:up && echo '⏳ Waiting 15 seconds for databases to initialize...' && sleep 15 && npm run dbs:seed && npx concurrently -n \"BACKEND,FRONTEND\" -c \"green,blue\" \"npm run dev:backend\" \"npm run dev:frontend\""
   },
   "devDependencies": {
