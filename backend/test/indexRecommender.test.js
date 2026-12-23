@@ -68,3 +68,13 @@ test('IndexRecommender flags leading-wildcard LIKE, non-sargable functions, and 
     assert.ok(types.includes('non_sargable_predicate'));
     assert.ok(types.includes('select_star_full_scan'));
 });
+
+test('Root package SDK entrypoint exports analyzers, IndexRecommender, sqlGuard, and comparisonEngine', () => {
+    const sdk = require('../../index');
+    assert.equal(typeof sdk.blockUnsafeQueries, 'function');
+    assert.equal(typeof sdk.compareResults, 'function');
+    assert.equal(typeof sdk.IndexRecommender.recommend, 'function');
+    for (const engine of ['mysql', 'postgresql', 'sqlite', 'mariadb', 'mssql', 'oracle']) {
+        assert.equal(typeof sdk.analyzers[engine].analyze, 'function');
+    }
+});
