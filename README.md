@@ -30,11 +30,6 @@ DPO is a full-stack performance benchmarking dashboard. You write SQL once; DPO 
 
 ## See DPO in action
 
-> Same dashboard, two themes, one click to switch:
-
-| Dark | Light |
-|---|---|
-| ![Dark theme](docs/assets/dpo-dark.png) | ![Light theme](docs/assets/dpo-light.png) |
 
 | SQL Editor with CodeMirror | Engine Comparison Cards | Slow Query Leaderboard |
 |---|---|---|
