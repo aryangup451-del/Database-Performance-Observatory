@@ -1,8 +1,36 @@
 {
-  "name": "database-performance-observatory",
+  "name": "@aryangup451-del/database-performance-observatory",
   "version": "1.0.0",
-  "private": true,
-  "description": "Root package for managing DPO stack",
+  "description": "Multi-engine SQL EXPLAIN plan analyzers, read-only SQL guard, execution comparator, and B-tree ESR composite index recommender across PostgreSQL, MySQL, MariaDB, SQLite, MSSQL, and Oracle.",
+  "main": "index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aryangup451-del/Database-Performance-Observatory.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
+  "files": [
+    "index.js",
+    "backend/src/analyzers/",
+    "backend/src/recommenders/",
+    "backend/src/utils/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "sql",
+    "explain-plan",
+    "query-optimization",
+    "index-advisor",
+    "postgresql",
+    "mysql",
+    "sqlite",
+    "oracle",
+    "mssql",
+    "mariadb"
+  ],
   "scripts": {
     "setup": "npm install && npm run install:all",
     "install:all": "cd backend && npm install && cd ../frontend && npm install && cd ../seeder && npm install",
